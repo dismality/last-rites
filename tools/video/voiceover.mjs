@@ -21,6 +21,12 @@ export const LINES = [
   { name: 'trailer-2', text: 'Find the five relics. Lay the last rite, and let the sun rise on Hollowmere.' },
   { name: 'vo-9', text: 'Last Rites. Play it in your browser tonight.' },
   { name: 'trailer-hook', text: 'Can you lift the curse?' },
+  // How it was made, over the Kiro screen recording. First person: the maker speaking. A take of
+  // your own voice saved as raw/<name>.mp3 is used instead, and is never overwritten.
+  { name: 'kiro-1', text: 'I built Last Rites with Kiro. One design bible became eleven specs: over a thousand requirements, and nearly five hundred tasks.' },
+  { name: 'kiro-2', text: 'Requirements, then design, then a task list. Kiro wrote most of the code from those tasks, one tested piece at a time.' },
+  { name: 'kiro-3', text: 'Eight steering files kept it on course: every scare is warned of first, and can be turned down.' },
+  { name: 'kiro-4', text: 'And six hooks watch every save. Change a game file, and Kiro runs nearly three thousand tests, and fixes what breaks.' },
 ]
 
 async function main() {

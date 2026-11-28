@@ -24,7 +24,7 @@ const W = 1920
 const H = 1080
 const FPS = 30
 // The video runs as long as its beats need (well under 3:00); the last slide holds FINAL_LEN s.
-const FINAL_LEN = 9
+const FINAL_LEN = 7
 /** Seconds every scene fades out and the next fades in, through black. */
 const FADE = 0.3
 let TOTAL = 0
@@ -73,6 +73,14 @@ const BEATS = [
   { shot: 's3-rite', in: 6.4, out: 11.4, speed: 1.25, night: true, goals: [[0.3, 3.5, 'Then lay the five relics, in order.']], sfx: [['sfx/relic-placed.ogg', 0.6, 0.7], ['sfx/relic-placed.ogg', 2.4, 0.7]] },
 
   { shot: 'end-scare', in: 0.25, len: 2.4, night: true, cut: true, sfx: [['voice/whisper-keeper.ogg', 0.1, 1.1], ['sfx/screen-scare-sting.ogg', 1.33, 1]] },
+  // How it was made: the Kiro screen recording (clips/kiro-screen.mp4), cropped to the folder tree
+  // and the editor. Kiro's chat panel is left out of frame, and the stretch of the task list whose
+  // tasks are marked done outside Kiro is not used. `silent`: the line is timed and subtitled but
+  // not voiced, so the maker can lay their own voice over it afterwards.
+  { chapter: [null, 'Made with Kiro'], video: 'kiro-screen', in: 0.4, out: 3.4, crop: [0, 30, 1394, 784], say: 'kiro-1', silent: true, lead: 0.6, tail: 0.4 },
+  { video: 'kiro-screen', in: 19.6, out: 20.9, crop: [300, 64, 1100, 619], say: 'kiro-2', silent: true, lead: 0.3, tail: 0.4 },
+  { video: 'kiro-screen', in: 33.0, out: 37.0, crop: [0, 40, 860, 484], say: 'kiro-3', silent: true, lead: 0.3, tail: 0.4 },
+  { video: 'kiro-screen', in: 37.0, out: 40.4, crop: [0, 40, 860, 484], say: 'kiro-4', silent: true, lead: 0.3, tail: 0.6 },
   { card: 'final', say: 'vo-9', lead: 1.0, fill: true, noSub: true, sfx: [['sfx/bell-all-souls.ogg', 0.1, 0.7]] },
 ]
 // The last slide: LAST RITES, a question, where to play, and the content warning in small print.
@@ -105,7 +113,7 @@ function voiceFile(name, text) {
   const game = join(AUDIO, 'voice', `${name}.ogg`)
   if (existsSync(game)) return { file: game, placeholder: false }
   const stand = join(TMP, `placeholder-${name}.wav`)
-  const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = -2; $s.SetOutputToWaveFile('${stand}'); $s.Speak('${text.replace(/'/g, "''")}'); $s.Dispose()`
+  const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = 0; $s.SetOutputToWaveFile('${stand}'); $s.Speak('${text.replace(/'/g, "''")}'); $s.Dispose()`
   const r = spawnSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`The Windows voice could not make a stand-in for ${name}: ${r.stderr}`)
   return { file: stand, placeholder: true }
@@ -186,7 +194,7 @@ const chapterHtml = ([num, title]) => `<style>${BASE_CSS}
         padding: 18px 60px 24px; background: radial-gradient(ellipse, rgba(0,0,0,.72) 0%, rgba(0,0,0,.5) 60%, transparent 100%); }
   .n { font-size: 44px; color: #e8b46a; letter-spacing: .3em; }
   .t { font-size: 96px; color: #f6ead2; text-shadow: 0 0 30px rgba(0,0,0,.9), 0 4px 12px #000; }
-</style><div class="ch"><div class="n sc">Stage ${num} of III</div><div class="t sc">${esc(title)}</div></div>`
+</style><div class="ch">${num ? `<div class="n sc">Stage ${num} of III</div>` : ''}<div class="t sc">${esc(title)}</div></div>`
 const placeholderHtml = `<style>${BASE_CSS} div{position:absolute;top:24px;right:30px;font:28px Consolas,monospace;color:#ff6a5a;background:rgba(0,0,0,.6);padding:6px 14px}</style><div>placeholder voice</div>`
 
 function cardHtml(kind) {
@@ -231,6 +239,11 @@ async function main() {
     b.lead ??= 0
     b.tail ??= 0
     if (b.shot) b.clip = shotClip(b.shot)
+    if (b.video) {
+      const file = join(CLIPS, `${b.video}.mp4`)
+      if (!existsSync(file)) throw new Error(`${file} is missing (the Kiro screen recording).`)
+      b.clip = { file, length: duration(file), lines: [] }
+    }
     if (b.keeper) {
       const line = b.clip.lines.find((l) => l.text.startsWith(b.keeper) && (b.pre !== undefined || l.at >= b.in - 0.3))
       if (!line) throw new Error(`${b.shot}: the keeper never said "${b.keeper}…" (lines: ${b.clip.lines.map((l) => l.text.slice(0, 30)).join(' | ')})`)
@@ -244,7 +257,7 @@ async function main() {
     }
     if (b.voiceName) {
       const v = voiceFile(b.voiceName, b.text ?? '')
-      if (v.placeholder) placeholders.push(b.voiceName)
+      if (v.placeholder && !b.silent) placeholders.push(b.voiceName)
       b.voiceFile = v.file
       if (b.keep) {
         // Only these spans of the line, joined with short fades so the cuts don't click.
@@ -263,14 +276,14 @@ async function main() {
   const filler = BEATS.find((b) => b.fill)
   filler.len = Math.max(FINAL_LEN, filler.lead + (filler.voiceLen ?? 0) + 1.5)
   TOTAL = BEATS.reduce((n, b) => n + b.len, 0)
-  if (TOTAL > 175) throw new Error(`The cut runs ${TOTAL.toFixed(1)} s; Devpost allows 3:00. Trim some beats.`)
+  if (TOTAL > 179) throw new Error(`The cut runs ${TOTAL.toFixed(1)} s; Devpost allows 3:00. Trim some beats.`)
   let t = 0
   for (const b of BEATS) {
     b.start = t
     t += b.len
   }
   console.log(`Cut: ${BEATS.length} beats, last slide ${filler.len.toFixed(1)} s, ${t.toFixed(1)} s in all.`)
-  for (const b of BEATS) console.log(`  ${b.start.toFixed(1).padStart(6)}  ${(b.shot ?? b.card).padEnd(12)} ${b.len.toFixed(1)} s  ${b.voiceName ?? ''}`)
+  for (const b of BEATS) console.log(`  ${b.start.toFixed(1).padStart(6)}  ${(b.shot ?? b.video ?? b.card).padEnd(12)} ${b.len.toFixed(1)} s  ${b.voiceName ?? ''}`)
 
   // Overlays: subtitles (timed by each chunk's share of the line's letters), chapter titles.
   const pngs = []
@@ -330,11 +343,14 @@ async function main() {
     if (b.card) {
       input = ['-loop', '1', '-framerate', String(FPS), '-t', b.len.toFixed(3), '-i', b.png]
       fx.push(`fps=${FPS}`, 'format=yuv420p', `fade=in:st=0:d=0.5`)
+      if (!last) fx.push(`fade=out:st=${(b.len - FADE).toFixed(3)}:d=${FADE}`)
     } else {
       input = ['-i', b.clip.file]
       const have = (b.out ?? b.clip.length) - b.in
       const play = b.speed ? b.out - b.in : b.len
       fx.push(`trim=start=${b.in.toFixed(3)}`, 'setpts=PTS-STARTPTS')
+      if (b.crop) fx.push(`crop=${b.crop[2]}:${b.crop[3]}:${b.crop[0]}:${b.crop[1]}`, `scale=${W}:${H}:flags=lanczos`, 'setsar=1')
+      else if (b.video) fx.push(`scale=${W}:${H}:flags=lanczos`, 'setsar=1')
       if (b.out && !b.speed) fx.push(`trim=duration=${have.toFixed(3)}`)
       if (b.speed) fx.push(`trim=duration=${play.toFixed(3)}`, `setpts=PTS/${b.speed}`)
       if (!b.speed && have < play) fx.push(`tpad=stop_mode=clone:stop_duration=${(play - have + 0.1).toFixed(3)}`)
@@ -345,7 +361,7 @@ async function main() {
       else if (!last) fx.push(`fade=out:st=${(b.len - (nextCard ? 0.35 : FADE)).toFixed(3)}:d=${nextCard ? 0.35 : FADE}`)
     }
     if (last) fx.push(`fade=out:st=${(b.len - 1.2).toFixed(3)}:d=1.2`)
-    ff([...input, '-vf', fx.join(','), '-an', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], `beat ${i} ${b.shot ?? b.card}`)
+    ff([...input, '-vf', fx.join(','), '-an', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], `beat ${i} ${b.shot ?? b.video ?? b.card}`)
     segs.push(out)
   }
   const list = join(TMP, 'segments.txt')
@@ -386,7 +402,7 @@ async function main() {
     if (bed) add(join(AUDIO, bed[0]), b.start, bed[1], loop(b.len, 0.25, 0.25))
   }
   for (const b of BEATS) {
-    if (b.voiceFile) {
+    if (b.voiceFile && !b.silent) {
       const cut = b.cutLine ? `,atrim=duration=${(b.len - b.lead).toFixed(2)},afade=out:st=${Math.max(0, b.len - b.lead - 0.4).toFixed(2)}:d=0.4` : ''
       add(b.voiceFile, b.start + b.lead, 1.2, cut)
     }

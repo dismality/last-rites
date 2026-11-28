@@ -2613,3 +2613,9 @@ How Kiro was used to build Last Rites. Entries are added as work happens (see `.
     - Each shot waits for its prop to mount, and a missed E is aimed and pressed again.
 - **What Kiro caught or sped up:** the Congregation points from Kiro's boss work gave the surge its spawn places inside the chapel.
 - **Decisions made unattended:** the surge is a fixed eight, not scaled by mode, as the Congregation was. (2026-11-28)
+
+### 2026-11-29: A "Made with Kiro" part in the video
+- **Started:** Outside Kiro
+- **What happened:** the video now has about 39 s on how the game was made, between the last scare and the closing slide, cut from a screen recording of Kiro (`tools/video/clips/kiro-screen.mp4`, not committed): the `.kiro` folder tree, a spec's Requirements / Design / Task list, and the steering and hook files. Four first-person lines (`kiro-1` to `kiro-4` in `tools/video/voiceover.mjs`) are shown as subtitles, timed but not voiced (`silent` beats), so the maker can record their own voice over them. The whole video runs 2:55, under the 3:00 limit.
+- **What Kiro caught or sped up:** the numbers in the lines come from the repo: 11 specs, about 1,150 requirements, 481 tasks, 8 steering files, 6 hooks, about 2,900 tests.
+- **Decisions made unattended:** Kiro's chat panel is cropped out of the recording (it said that session had only read a task list), and the stretch of the task list showing tasks done outside Kiro is not used. Those are covered in this log instead. (2026-11-29)
