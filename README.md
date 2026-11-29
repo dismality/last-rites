@@ -11,7 +11,7 @@
 **Stuck?** [Full walkthrough](docs/walkthrough.md) (Part A is spoiler-free; the rest gives every answer).
 
 **Judging with only a few minutes?** On the New Game screen pick **Developer mode**. It is the same game, but **]** skips the current step and **`** opens a panel that jumps to stage 2 or 3, so you can see the catacombs and the final rite without playing the whole run.
-**🎬 Demo video:** (https://www.youtube.com/watch?v=AjIuR5Vq2Ds)
+**🎬 Demo video:** [Watch on YouTube](https://www.youtube.com/watch?v=AjIuR5Vq2Ds)
 
 ![Last Rites: the keeper's hut and the chapel in the fog](docs/screenshot.jpg)
 
