@@ -16,7 +16,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'a-barricade', name: 'Hold the Door', goal: 'Nail 20 barricade boards in one run' },
   { id: 'a-pages', name: "The Keeper's Account", goal: 'Read all 5 journal pages' },
   { id: 'a-relics', name: 'Every Relic', goal: 'Hold all 5 relics' },
-  { id: 'a-crane', name: 'Forgive Them', goal: 'Put Father Crane to rest' },
+  { id: 'a-crane', name: 'Forgive Them', goal: 'Begin the Rite of Rest' },
   { id: 'a-rest', name: 'Rest', goal: 'Reach the Rest ending' },
   { id: 'a-endless-10', name: 'Long Night', goal: 'Reach night 10 in Endless Survival' },
   { id: 'a-patron', name: 'Valued Custom', goal: 'Spend 100 Grave Coins in one run' },

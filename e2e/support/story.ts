@@ -204,9 +204,17 @@ export async function answerAltar(page: Page, panel: Locator, picks: string[]): 
   await click(page, panel.getByRole('button', { name: 'Answer' }))
 }
 
-/** Dawn: picks the first boon with a real click and takes the lock back. */
+/**
+ * Dawn: picks the first boon with a real click and takes the lock back. The story stages no
+ * longer offer a boon at dawn (the next stage follows at once), so with no pick pending there is
+ * nothing to do.
+ */
 export async function pickBoon(page: Page): Promise<void> {
   const card = page.locator('.dawn-picker__card').first()
+  const pending = () =>
+    page.evaluate(() => (window.__lastRites!.snapshot('progression') as { pendingPick: unknown }).pendingPick !== null)
+  await page.waitForTimeout(2_000)
+  if (!(await pending()) && (await card.count()) === 0) return
   await expect(card).toBeVisible({ timeout: 60_000 })
   await click(page, card)
   await page.waitForFunction(

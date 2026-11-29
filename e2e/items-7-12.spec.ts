@@ -108,7 +108,9 @@ async function riteReady(page: Page, relics: number) {
 
 /**
  * Lays the first `n` relics in rite order with the real altar panel controls (select, then "Lay it
- * here"), then closes the panel so the HUD is in view. The first relic starts Crane's 10 s clock.
+ * here"), then closes the panel so the HUD is in view. The first relic starts the rite. With
+ * Father Crane out of play (BOSS.inPlay false) the fifth relic finishes it at once, and the ending
+ * clears the panel and `riteStarted` with it.
  */
 async function placeRelics(page: Page, n: number) {
   // The relic places open once the altar holds the name (case3.spec.ts types it for real).
@@ -120,9 +122,12 @@ async function placeRelics(page: Page, n: number) {
     const slot = panel.locator('.rite-panel__slot').nth(i)
     await slot.locator('select').selectOption({ label: RELIC_NAMES[i] })
     await slot.getByRole('button', { name: 'Lay it here' }).click()
-    await expect(panel.locator('.rite-panel__done')).toHaveCount(i + 1, { timeout: 10_000 })
+    if (i < RELIC_NAMES.length - 1) await expect(panel.locator('.rite-panel__done')).toHaveCount(i + 1, { timeout: 10_000 })
   }
-  await until(page, () => (window.__lastRites!.snapshot('ending') as EndingSnap).riteStarted, null, 30_000)
+  await until(page, () => {
+    const e = window.__lastRites!.snapshot('ending') as EndingSnap
+    return e.riteStarted || e.ending !== null
+  }, null, 30_000)
   // The rite may already have finished (all five placed with Crane down): the panel goes with it.
   if ((await panel.count()) > 0) await page.evaluate(() => window.__lastRites!.setAltarPanel(false))
 }
@@ -311,9 +316,11 @@ test('item 7: zombie look at 1.5 m and 2 m at night, lantern on', async ({ page 
 // Items 8 and 9
 // ---------------------------------------------------------------------------------------------
 
-// Spec 10 task 4.9: rewritten for the stage 3 Rite. The rite is offered at once (the waves never
-// clear), the first relic laid starts it, and Crane's fall leaves the rest of the relics to place.
-test('item 8: final rite objective follows Father Crane', async ({ page }) => {
+// Spec 10 task 4.9, rewritten for the stage 3 Rite. The rite is offered at once (the waves never
+// clear) and the first relic laid starts it. Father Crane is out of play (BOSS.inPlay is false):
+// he counts as rested at once and a surge of the ordinary dead rises instead, so the objective
+// stays on the rite and never shows him.
+test('item 8: final rite objective stays on the rite, with a surge and no Crane', async ({ page }) => {
   test.setTimeout(900_000)
   const errors = await boot(page)
   await riteReady(page, 5)
@@ -322,48 +329,36 @@ test('item 8: final rite objective follows Father Crane', async ({ page }) => {
   log(`item8 before the rite: "${before}"`)
   expect(before).toMatch(/^Finish the rite at the altar/)
 
-  // Records every distinct objective line with the boss stage, from now on.
+  // Records every distinct objective line from now on.
   await page.evaluate(() => {
-    const w = window as unknown as { __obj: { main: string; stage: string }[] }
+    const w = window as unknown as { __obj: string[] }
     w.__obj = []
     const h = window.__lastRites!
-    let last = ''
     setInterval(() => {
       const o = h.snapshot('objective') as { main: string } | null
-      const stage = (h.snapshot('boss') as { stage: string }).stage
-      const key = `${o?.main}|${stage}`
-      if (key !== last) {
-        last = key
-        w.__obj.push({ main: o?.main ?? '', stage })
-      }
+      const main = o?.main ?? ''
+      if (w.__obj[w.__obj.length - 1] !== main) w.__obj.push(main)
     }, 50)
   })
 
   await placeRelics(page, 1)
-  await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'risen', null, 180_000)
-  const alive = await objectiveMain(page)
-  const markers = await page.locator('.compass__marker--objective').allTextContents()
-  log(`item8 Crane alive: "${alive}" compass objective markers=${JSON.stringify(markers)}`)
-  expect(alive).toBe('Put Father Crane to rest')
-  expect(markers.length).toBeGreaterThan(0)
-  expect(markers.join(' ')).toMatch(/\d+ m/)
-  expect((await snap<World>(page, 'world')).phase).toBe('night')
-
-  // He falls through the damage rules. One relic of five stands, so the rite waits for the rest.
-  await page.evaluate(() => window.__lastRites!.killAll())
-  await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'dead', null, 60_000)
-  await until(page, () => (window.__lastRites!.snapshot('objective') as Objective | null)?.main.startsWith('Finish the rite') === true, null, 30_000)
+  await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'dead', null, 30_000)
+  const enemies = await page.evaluate(() => (window.__lastRites!.snapshot('enemies') as { uid: string; type: string }[]).map((e) => `${e.uid}:${e.type}`))
+  log(`item8 after the first relic: enemies=${enemies.length}`)
+  expect(enemies.some((id) => id.startsWith('surge-'))).toBe(true)
+  expect(enemies.some((id) => id.endsWith(':father-crane'))).toBe(false)
+  await page.waitForTimeout(3_000)
   const after = await objectiveMain(page)
-  const markersAfter = await page.locator('.compass__marker--objective').allTextContents()
-  log(`item8 Crane dead: "${after}" compass objective markers=${JSON.stringify(markersAfter)}`)
+  const markers = await page.locator('.compass__marker--objective').allTextContents()
+  log(`item8 rite under way: "${after}" compass objective markers=${JSON.stringify(markers)}`)
   expect(after).toMatch(/^Finish the rite at the altar/)
-  expect(markersAfter.length).toBeGreaterThan(0)
+  expect(markers.length).toBeGreaterThan(0)
+  expect((await snap<World>(page, 'world')).phase).toBe('night')
   expect((await snap<EndingSnap>(page, 'ending')).ending).toBeNull()
 
-  const seen = await page.evaluate(() => (window as unknown as { __obj: { main: string; stage: string }[] }).__obj)
+  const seen = await page.evaluate(() => (window as unknown as { __obj: string[] }).__obj)
   log(`item8 objective lines seen since the rite became available: ${JSON.stringify(seen)}`)
-  for (const s of seen) expect(s.main).not.toMatch(/Survive: Wave/)
-  expect(seen.some((s) => s.main === 'Put Father Crane to rest')).toBe(true)
+  for (const m of seen) expect(m).not.toMatch(/Survive: Wave|Father Crane/)
   expect(errors).toEqual([])
 })
 
@@ -372,7 +367,9 @@ for (const vp of [
   { width: 1920, height: 1080 },
 ]) {
   // Spec 10 task 4.9: the rite is started by laying the first relic (stage 3), not by a held E.
-  test(`item 9: boss name card does not touch the boss bar at ${vp.width}x${vp.height}`, async ({ page }) => {
+  // Skipped while Father Crane is out of play (BOSS.inPlay false in src/data/boss.ts): he never
+  // rises, so neither the name card nor the boss bar is shown. Switch it back on with him.
+  test.skip(`item 9: boss name card does not touch the boss bar at ${vp.width}x${vp.height}`, async ({ page }) => {
     test.setTimeout(900_000)
     await page.setViewportSize(vp)
     const errors = await boot(page)
@@ -556,8 +553,7 @@ async function playRiteToEnding(page: Page) {
   await riteReady(page, 5)
   await installEndingWatch(page)
   await placeRelics(page, 5)
-  await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'risen', null, 180_000)
-  // The placed relics wait for him; his fall finishes the rite.
+  // Crane is out of play, so the fifth relic finishes the rite; this also covers him switched back on.
   await killCraneUntilEnding(page)
 }
 
@@ -596,7 +592,7 @@ test('item 11: with 4 relics the rite cannot finish (Uneasy Peace is retired)', 
   const errors = await boot(page)
   await riteReady(page, 4)
   await placeRelics(page, 4)
-  await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'risen', null, 180_000)
+  // Crane is out of play: he counts as rested when the rite starts, so only the relics remain.
   await page.evaluate(() => window.__lastRites!.killAll())
   await until(page, () => (window.__lastRites!.snapshot('boss') as Boss).stage === 'dead', null, 60_000)
   await renderedFrames(page, 30)

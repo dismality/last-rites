@@ -113,7 +113,7 @@ The game also guides you: the line at the top left is always your current object
     3. **Child's Locket:** "Then the smallest of them"
     4. **Burial Shroud:** "Then the cloth laid over the lost"
     5. **Reliquary Heart:** "Last the heart"
-11. **Father Crane rises** when the rite begins. Keep him and the waves off you. The right order **lifts the curse and wins the game**.
+11. **The dead surge into the chapel** when the rite begins: shamblers, a crawler and a brute, on top of the night's waves. Keep them off you while you lay the rest. The right order **lifts the curse and wins the game**.
 12. The ending plays by itself: the keeper walks out of the south gate into the sunrise.
 
 ---

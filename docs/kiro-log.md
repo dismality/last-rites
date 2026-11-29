@@ -2619,3 +2619,14 @@ How Kiro was used to build Last Rites. Entries are added as work happens (see `.
 - **What happened:** the video now has about 39 s on how the game was made, between the last scare and the closing slide, cut from a screen recording of Kiro (`tools/video/clips/kiro-screen.mp4`, not committed): the `.kiro` folder tree, a spec's Requirements / Design / Task list, and the steering and hook files. Four first-person lines (`kiro-1` to `kiro-4` in `tools/video/voiceover.mjs`) are shown as subtitles, timed but not voiced (`silent` beats), so the maker can record their own voice over them. The whole video runs 2:55, under the 3:00 limit.
 - **What Kiro caught or sped up:** the numbers in the lines come from the repo: 11 specs, about 1,150 requirements, 481 tasks, 8 steering files, 6 hooks, about 2,900 tests.
 - **Decisions made unattended:** Kiro's chat panel is cropped out of the recording (it said that session had only read a task list), and the stretch of the task list showing tasks done outside Kiro is not used. Those are covered in this log instead. (2026-11-29)
+
+### 2026-11-29: Pre-submission check
+- **Started:** Outside Kiro
+- **What happened:**
+  - Lint, the type check, the unit tests and the build all pass.
+  - **`src/ui/hud/hud.css`:** a stray line pasted over the top of the file broke the `.hud` rule; restored.
+  - **Father Crane leftovers:** the "Forgive Them" achievement now reads "Begin the Rite of Rest", since it is earned as the rite starts; `docs/walkthrough.md` step 11 describes the surge, not Crane rising.
+  - **e2e (`e2e/items-7-12.spec.ts`, item 8):** rewritten for the rite without Crane: the first relic leaves him rested, the surge rises, and the objective stays on the rite. The rest of the file follows the same rule: the fifth relic ends the rite at once, so `placeRelics` no longer waits for its tick and the Rest and four-relic runs no longer wait for Crane to rise; item 9 (boss name card against the boss bar) is skipped while he is out of play.
+  - **e2e (`e2e/support/story.ts`):** the full playthrough still waited for the dawn boon picker that the story stages no longer show; `pickBoon` now returns when no pick is pending. The playthrough passes from New Game to the ending card.
+- **What Kiro caught or sped up:** Kiro's item 8 test already pinned the rite's objective line and compass marker, so the rewrite keeps those checks and only drops the wait for Crane.
+- **Decisions made unattended:** the achievement keeps its id and name, so saves that already hold it are unchanged. (2026-11-29)

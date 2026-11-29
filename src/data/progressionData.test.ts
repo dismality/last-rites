@@ -165,7 +165,7 @@ describe('§12 achievements', () => {
       ['a-barricade', 'Hold the Door', 'Nail 20 barricade boards in one run'],
       ['a-pages', "The Keeper's Account", 'Read all 5 journal pages'],
       ['a-relics', 'Every Relic', 'Hold all 5 relics'],
-      ['a-crane', 'Forgive Them', 'Put Father Crane to rest'],
+      ['a-crane', 'Forgive Them', 'Begin the Rite of Rest'],
       ['a-rest', 'Rest', 'Reach the Rest ending'],
       ['a-endless-10', 'Long Night', 'Reach night 10 in Endless Survival'],
       ['a-patron', 'Valued Custom', 'Spend 100 Grave Coins in one run'],
