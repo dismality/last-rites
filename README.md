@@ -11,7 +11,7 @@
 **Stuck?** [Full walkthrough](docs/walkthrough.md) (Part A is spoiler-free; the rest gives every answer).
 
 **Judging with only a few minutes?** On the New Game screen pick **Developer mode**. It is the same game, but **]** skips the current step and **`** opens a panel that jumps to stage 2 or 3, so you can see the catacombs and the final rite without playing the whole run.
-<!-- TODO before submitting: add the demo video link, e.g. **🎬 Demo video:** https://youtube.com/watch?v=… -->
+**🎬 Demo video:** (https://www.youtube.com/watch?v=AjIuR5Vq2Ds)
 
 <!-- Add a screenshot or GIF here: ![Last Rites](docs/screenshot.png) -->
 
