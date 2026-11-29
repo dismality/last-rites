@@ -2636,3 +2636,9 @@ How Kiro was used to build Last Rites. Entries are added as work happens (see `.
 - **What happened:** the four Kiro lines are now read by the maker. Their recording was cut at its pauses into `tools/video/raw/kiro-1.mp3` to `kiro-4.mp3`, cleaned of hiss and brought up to the narrator's loudness; `tools/video/trailer.mjs` voices those beats again. The video runs 2:51.6.
 - **What Kiro caught or sped up:** nothing new; the beats and subtitles were already timed for a voice.
 - **Decisions made unattended:** the takes were matched to the lines by their pauses (three phrases each, the third line shortest), and the subtitles keep the script's words. (2026-11-29)
+
+### 2026-11-29: README screenshot
+- **Started:** Outside Kiro
+- **What happened:** the README's screenshot placeholder is now `docs/screenshot.jpg`: the keeper's hut and the chapel in the fog, under the title (the same image as the Devpost thumbnail).
+- **What Kiro caught or sped up:** nothing; a docs-only change.
+- **Decisions made unattended:** a JPG (396 KB) rather than the PNG the placeholder named, to keep the repo light. (2026-11-29)

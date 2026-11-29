@@ -13,7 +13,7 @@
 **Judging with only a few minutes?** On the New Game screen pick **Developer mode**. It is the same game, but **]** skips the current step and **`** opens a panel that jumps to stage 2 or 3, so you can see the catacombs and the final rite without playing the whole run.
 **🎬 Demo video:** (https://www.youtube.com/watch?v=AjIuR5Vq2Ds)
 
-<!-- Add a screenshot or GIF here: ![Last Rites](docs/screenshot.png) -->
+![Last Rites: the keeper's hut and the chapel in the fog](docs/screenshot.jpg)
 
 ## The story
 You are the new gravekeeper of Hollowmere Cemetery, October 1891. The last keeper, Elias Thorne, vanished, and the dead won't stay buried. By day, in a graveyard with nothing living in it, you search the grounds for materials and clues and solve small puzzles. By night the curse holds back the sun, and you survive the dead until you can name the truth at the altar. Solve three cases from Hollowmere's past, finish the rite, and walk out at sunrise, or the cemetery takes you.
