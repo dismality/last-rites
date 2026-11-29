@@ -2630,3 +2630,9 @@ How Kiro was used to build Last Rites. Entries are added as work happens (see `.
   - **e2e (`e2e/support/story.ts`):** the full playthrough still waited for the dawn boon picker that the story stages no longer show; `pickBoon` now returns when no pick is pending. The playthrough passes from New Game to the ending card.
 - **What Kiro caught or sped up:** Kiro's item 8 test already pinned the rite's objective line and compass marker, so the rewrite keeps those checks and only drops the wait for Crane.
 - **Decisions made unattended:** the achievement keeps its id and name, so saves that already hold it are unchanged. (2026-11-29)
+
+### 2026-11-29: The maker's own voice on the "Made with Kiro" part
+- **Started:** Outside Kiro
+- **What happened:** the four Kiro lines are now read by the maker. Their recording was cut at its pauses into `tools/video/raw/kiro-1.mp3` to `kiro-4.mp3`, cleaned of hiss and brought up to the narrator's loudness; `tools/video/trailer.mjs` voices those beats again. The video runs 2:51.6.
+- **What Kiro caught or sped up:** nothing new; the beats and subtitles were already timed for a voice.
+- **Decisions made unattended:** the takes were matched to the lines by their pauses (three phrases each, the third line shortest), and the subtitles keep the script's words. (2026-11-29)

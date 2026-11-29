@@ -75,12 +75,12 @@ const BEATS = [
   { shot: 'end-scare', in: 0.25, len: 2.4, night: true, cut: true, sfx: [['voice/whisper-keeper.ogg', 0.1, 1.1], ['sfx/screen-scare-sting.ogg', 1.33, 1]] },
   // How it was made: the Kiro screen recording (clips/kiro-screen.mp4), cropped to the folder tree
   // and the editor. Kiro's chat panel is left out of frame, and the stretch of the task list whose
-  // tasks are marked done outside Kiro is not used. `silent`: the line is timed and subtitled but
-  // not voiced, so the maker can lay their own voice over it afterwards.
-  { chapter: [null, 'Made with Kiro'], video: 'kiro-screen', in: 0.4, out: 3.4, crop: [0, 30, 1394, 784], say: 'kiro-1', silent: true, lead: 0.6, tail: 0.4 },
-  { video: 'kiro-screen', in: 19.6, out: 20.9, crop: [300, 64, 1100, 619], say: 'kiro-2', silent: true, lead: 0.3, tail: 0.4 },
-  { video: 'kiro-screen', in: 33.0, out: 37.0, crop: [0, 40, 860, 484], say: 'kiro-3', silent: true, lead: 0.3, tail: 0.4 },
-  { video: 'kiro-screen', in: 37.0, out: 40.4, crop: [0, 40, 860, 484], say: 'kiro-4', silent: true, lead: 0.3, tail: 0.6 },
+  // tasks are marked done outside Kiro is not used. The maker reads these lines (raw/kiro-1.mp3 to
+  // kiro-4.mp3, cut from their own recording); `silent: true` on a beat leaves it subtitled only.
+  { chapter: [null, 'Made with Kiro'], video: 'kiro-screen', in: 0.4, out: 3.4, crop: [0, 30, 1394, 784], say: 'kiro-1', lead: 0.6, tail: 0.4 },
+  { video: 'kiro-screen', in: 19.6, out: 20.9, crop: [300, 64, 1100, 619], say: 'kiro-2', lead: 0.3, tail: 0.4 },
+  { video: 'kiro-screen', in: 33.0, out: 37.0, crop: [0, 40, 860, 484], say: 'kiro-3', lead: 0.3, tail: 0.4 },
+  { video: 'kiro-screen', in: 37.0, out: 40.4, crop: [0, 40, 860, 484], say: 'kiro-4', lead: 0.3, tail: 0.6 },
   { card: 'final', say: 'vo-9', lead: 1.0, fill: true, noSub: true, sfx: [['sfx/bell-all-souls.ogg', 0.1, 0.7]] },
 ]
 // The last slide: LAST RITES, a question, where to play, and the content warning in small print.
